@@ -1,0 +1,29 @@
+# Topic 2 — Security hardening  ·  Workflow execution protections (allow-list)
+#
+# ILLUSTRATIVE — this capability is configured by ADMINS at the enterprise / org
+# / repo level (public preview), not with a keyword in a workflow file. There is
+# nothing to "run" here; this file documents what the guardrail does so you can
+# show it during the talk.
+#
+# What it does: admins define an allow-list controlling WHO and WHAT can trigger
+# workflows — e.g. only specific actors, branches, or events may start your
+# deploy/release automation. Think of it as least-privilege for triggers, giving
+# platform teams top-down governance over the most sensitive pipelines.
+#
+# Where to configure (preview): Enterprise/Org/Repo → Settings → Actions →
+# workflow execution protections. Confirm exact location in the changelog:
+# https://github.blog/changelog/2026-06-18-control-who-and-what-triggers-github-actions-workflows
+name: "02 · Security — Execution protections (illustrative)"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  explain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: What this guardrail does
+        run: |
+          echo "Admin allow-list controls WHO and WHAT can trigger workflows."
+          echo "Scope: enterprise / org / repo. Configured in Settings, not YAML."
+          echo "Use it to lock down deploy & release workflows to approved actors/branches."

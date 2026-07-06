@@ -1,0 +1,32 @@
+# Topic 1 — Parallel steps  ·  BEFORE (sequential)
+#
+# Classic behaviour: every step waits for the previous one to finish, even when
+# the work is completely independent. Total time ≈ sum of all steps.
+#
+# Independent work here: lint (8s) + test (10s) + build (12s) = ~30s back-to-back,
+# then package (6s). Watch the total job time in the Actions summary.
+name: "01 · Parallel Steps — BEFORE (sequential)"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint (independent)
+        run: node tasks.js lint 8
+
+      - name: Test (independent)
+        run: node tasks.js test 10
+
+      - name: Build (independent)
+        run: node tasks.js build 12
+
+      - name: Package (depends on the three above)
+        run: node tasks.js package 6

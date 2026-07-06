@@ -1,0 +1,23 @@
+# Topic 4 — New runner images  ·  BEFORE (standard Ubuntu image)
+#
+# Today most jobs build and test on the standard `ubuntu-latest` image. That is
+# fine — until production runs on a different OS (e.g. RHEL) and you hit
+# "works on the runner, breaks in prod" drift.
+#
+# This BEFORE workflow is runnable.
+name: "04 · Runner Images — BEFORE (ubuntu-latest)"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - run: cat /etc/os-release | head -n 2
+      - run: node --test
+      - run: echo "Built on the standard Ubuntu image."

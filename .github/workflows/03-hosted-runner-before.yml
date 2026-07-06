@@ -1,0 +1,23 @@
+# Topic 3 — Control over hosted runners  ·  BEFORE (default labels)
+#
+# The common state today: workflows land on the built-in default labels like
+# `ubuntu-latest`. Convenient, but in a large org it makes cost and capacity
+# hard to govern — anyone can consume the default hosted pool without opting in
+# to an approved runner group or size.
+#
+# This BEFORE workflow is runnable (uses ubuntu-latest).
+name: "03 · Hosted Runner Control — BEFORE (default label)"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest          # ← default label, ungoverned
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test
+      - run: echo "Ran on an ungoverned default runner label."

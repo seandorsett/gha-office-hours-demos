@@ -1,0 +1,30 @@
+# Topic 3 — Control over hosted runners  ·  AFTER (governed runners)
+#
+# ILLUSTRATIVE — the "after" state depends on an ORG/ENTERPRISE admin setting:
+# disabling the standard default labels so workflows MUST opt in to an approved
+# runner group / size. Once defaults are off, `runs-on: ubuntu-latest` no longer
+# resolves and teams pick from a curated, governed menu instead.
+#
+# This file will NOT execute on a stock repo (the custom label/group below does
+# not exist here) — it shows the shape of a governed workflow for the talk.
+#
+# Admin steps (preview): Org/Enterprise → Settings → Actions → Runners →
+# disable default labels, then define runner groups. See:
+# https://github.blog/changelog/2026-06-25-more-control-over-your-github-hosted-runners
+name: "03 · Hosted Runner Control — AFTER (governed, illustrative)"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    # Approved, explicit runner selection instead of a default label.
+    # e.g. a larger runner in a governed group your platform team defined:
+    runs-on: [self-hosted, linux, x64, approved-standard]   # illustrative label set
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test
+      - run: echo "Ran only on an approved, governed runner — predictable cost & capacity."

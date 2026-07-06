@@ -1,0 +1,37 @@
+# Topic 2 — Security hardening  ·  AFTER (safe defaults)
+#
+# The corrected pattern, reflecting the June 2026 "safer pull_request_target
+# defaults" change plus long-standing best practice:
+#
+#   1. Least-privilege token — permissions: contents: read only.
+#   2. Do NOT run untrusted PR code in a context that holds secrets.
+#      → Build/test untrusted forks with `pull_request` (NO secrets), and keep
+#        `pull_request_target` (which HAS secrets) for trusted, non-code tasks
+#        like labeling — checking out the BASE, never the PR head.
+#
+# This file is runnable via workflow_dispatch and shows the safe shape.
+name: "02 · Security — AFTER (safe defaults)"
+
+on:
+  workflow_dispatch:
+  # Untrusted fork code is validated here, WITHOUT access to secrets:
+  # pull_request:
+  #   types: [opened, synchronize]
+
+permissions:
+  contents: read          # least privilege
+
+jobs:
+  validate-untrusted:
+    # Under pull_request, GITHUB_TOKEN is read-only and NO secrets are exposed,
+    # so it is safe to build a fork's code.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4          # defaults to the PR head, but no secrets here
+      - name: Install & test (no secrets in scope)
+        run: node --test
+      - name: Note
+        run: echo "Untrusted code validated with a read-only token and zero secrets."

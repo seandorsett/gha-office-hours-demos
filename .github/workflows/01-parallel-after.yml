@@ -1,0 +1,48 @@
+# Topic 1 — Parallel steps  ·  AFTER (new syntax)
+#
+# NEW in June 2026: steps can run concurrently INSIDE a single job — no extra
+# jobs, no extra runners, no re-checkout. New step keywords:
+#
+#   background: true   → start the step and immediately move on
+#   wait / wait-all    → pause until named / all background steps finish
+#   cancel             → gracefully stop a background step you no longer need
+#   parallel:          → sugar for "run this group concurrently, then continue"
+#
+# Here lint + test + build fire together (job time ≈ the SLOWEST of them, ~12s),
+# then package runs once they've all completed. Compare the total time to BEFORE.
+name: "01 · Parallel Steps — AFTER (parallel)"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      # These three start concurrently and keep separate, clean logs.
+      - name: Lint
+        id: lint
+        background: true
+        run: node tasks.js lint 8
+
+      - name: Test
+        id: test
+        background: true
+        run: node tasks.js test 10
+
+      - name: Build
+        id: build
+        background: true
+        run: node tasks.js build 12
+
+      # Block until every background step above has finished.
+      - name: Wait for lint/test/build
+        wait-all: true
+
+      - name: Package (runs after the parallel group)
+        run: node tasks.js package 6

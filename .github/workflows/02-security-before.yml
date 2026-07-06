@@ -1,0 +1,43 @@
+# Topic 2 — Security hardening  ·  BEFORE (risky pull_request_target)
+#
+# ⚠️  TEACHING EXAMPLE — the dangerous trigger below is intentionally COMMENTED
+#     OUT so this public demo repo cannot actually be exploited. Read the
+#     comments to understand WHY the old pattern is risky.
+#
+# pull_request_target runs with the BASE repo's GITHUB_TOKEN and secrets, but it
+# can be told to check out the PULL REQUEST's head — i.e. untrusted code from a
+# fork. If you then build/test that code, an attacker's PR can exfiltrate your
+# secrets. This is one of the most misused triggers in all of GitHub Actions.
+name: "02 · Security — BEFORE (risky pull_request_target)"
+
+on:
+  workflow_dispatch:
+  # ⚠️ DO NOT DO THIS on a repo with secrets:
+  #
+  # pull_request_target:
+  #   types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write   # broad, and combined with secrets → dangerous
+
+jobs:
+  build-pr:
+    runs-on: ubuntu-latest
+    steps:
+      # ❌ The risky move: checking out the PR head under pull_request_target,
+      #    so untrusted fork code runs in a context that HAS your secrets.
+      #
+      # - uses: actions/checkout@v4
+      #   with:
+      #     ref: ${{ github.event.pull_request.head.sha }}   # untrusted!
+      #
+      # - name: Build untrusted PR code (with secrets in scope)
+      #   run: npm ci && npm run build
+      #   env:
+      #     DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}          # ← leakable
+
+      - name: Explain the risk (safe stand-in for this public demo)
+        run: |
+          echo "pull_request_target + checkout(PR head) + secrets = credential leak risk."
+          echo "See 02-security-after-safe for the corrected pattern."

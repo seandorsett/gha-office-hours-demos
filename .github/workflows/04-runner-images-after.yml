@@ -1,0 +1,30 @@
+# Topic 4 — New runner images  ·  AFTER (RHEL + custom-from-custom)
+#
+# NEW in June 2026:
+#   • Red Hat Enterprise Linux 9 & 10 images on GitHub-hosted LARGER runners
+#     (public preview) — enterprise OS parity without self-hosting.
+#   • Build custom images FROM custom images — layer a team image on top of a
+#     shared hardened base for reuse and easier patching.
+#
+# ILLUSTRATIVE — RHEL images require GitHub-hosted LARGER runners, which must be
+# configured for your org and are not available on a stock public repo, so this
+# will not execute here. It shows the shape for the talk.
+#
+# Changelog: https://github.blog/changelog/2026-06-25-red-hat-enterprise-linux-runner-images-are-now-in-public-preview
+name: "04 · Runner Images — AFTER (RHEL, illustrative)"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-on-rhel:
+    # Larger-runner label your org defines for the RHEL image (example name):
+    runs-on: rhel-10-latest        # illustrative — requires org larger runners
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - run: cat /etc/os-release | head -n 2      # would show Red Hat Enterprise Linux
+      - run: node --test
+      - run: echo "Built on RHEL for production parity."

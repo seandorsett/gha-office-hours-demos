@@ -1,0 +1,24 @@
+# Topic 5 — Self-hosted runner min version  ·  BEFORE (unmanaged)
+#
+# ILLUSTRATIVE — requires self-hosted runners, so it will not execute on a stock
+# repo (it is not auto-triggered). It represents the risky state: self-hosted
+# runners with no version tracking and no auto-update. When GitHub resumes
+# MINIMUM VERSION ENFORCEMENT, out-of-date runners silently stop picking up jobs
+# → surprise CI outage.
+#
+# Changelog: https://github.blog/changelog/2026-06-12-github-actions-minimum-version-enforcement-timeline-for-self-hosted-runners
+name: "05 · Self-hosted Min Version — BEFORE (unmanaged)"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: [self-hosted, linux]     # version unknown, no auto-update
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./config.sh --version || echo "(runner version unknown / untracked)"
+      - run: node --test

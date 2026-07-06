@@ -1,0 +1,14 @@
+{
+  "name": "gha-office-hours-demo-app",
+  "version": "1.0.0",
+  "description": "Tiny Node.js app used to give the Office Hours workflows real, timeable work.",
+  "type": "module",
+  "scripts": {
+    "lint": "node tasks.js lint 8",
+    "test": "node --test",
+    "test:slow": "node tasks.js test 10",
+    "build": "node tasks.js build 12",
+    "package": "node tasks.js package 6"
+  },
+  "license": "MIT"
+}
