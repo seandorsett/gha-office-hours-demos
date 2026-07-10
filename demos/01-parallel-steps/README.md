@@ -13,20 +13,24 @@ job** — no extra jobs, no extra runners, no re-checkout. New step keywords:
 | | File | Behaviour |
 |---|------|-----------|
 | Before | [`01-parallel-before.yml`](../../.github/workflows/01-parallel-before.yml) | lint → test → build → package, strictly sequential. Job time ≈ **sum** (~36s). |
-| After | [`01-parallel-after.yml`](../../.github/workflows/01-parallel-after.yml) | lint + test + build run together via `background`/`wait-all`, then package. Job time ≈ **slowest** (~18s). |
+| After | [`01-parallel-after.yml`](../../.github/workflows/01-parallel-after.yml) | lint + test + build run together via **explicit** `background`/`wait-all`, then package. Job time ≈ **slowest** (~18s). |
+| After v2 | [`01-parallel-after-sugar.yml`](../../.github/workflows/01-parallel-after-sugar.yml) | Same result using the **`parallel:`** keyword — sugar that turns a group of steps into background steps with a `wait` after. Job time ≈ **slowest** (~18s). |
 
 ## Run it
 
 ```bash
 gh workflow run "01 · Parallel Steps — BEFORE (sequential)"
 gh workflow run "01 · Parallel Steps — AFTER (parallel)"
+gh workflow run "01 · Parallel Steps — AFTER v2 (parallel: sugar)"
 ```
 
 Compare the total duration on the two runs in the **Actions** tab.
 
-## `parallel:` sugar (equivalent AFTER)
+## `parallel:` sugar — the `AFTER v2` file
 
-Instead of three `background` steps + a `wait-all`, you can write:
+Instead of three `background` steps + a `wait-all`, the
+[`01-parallel-after-sugar.yml`](../../.github/workflows/01-parallel-after-sugar.yml)
+demo uses one concise block:
 
 ```yaml
 - name: Build everything in parallel

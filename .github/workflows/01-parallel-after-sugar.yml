@@ -1,0 +1,41 @@
+# Topic 1 — Parallel steps  ·  AFTER v2 (parallel: sugar)
+#
+# Same result as 01-parallel-after.yml, but using the `parallel:` keyword —
+# syntactic sugar for "run this group of steps concurrently, then continue."
+#
+# Under the hood `parallel:` converts each child step into a `background: true`
+# step and inserts a `wait` after the group, so you don't have to manage the
+# background/wait-all bookkeeping yourself. Compare the two AFTER files:
+#
+#   01-parallel-after.yml     → explicit: 3x background + wait-all
+#   01-parallel-after-sugar   → concise: one parallel: block (this file)
+#
+# lint + test + build run together (job time ≈ the SLOWEST, ~12s), then package
+# runs once the whole parallel group has completed.
+name: "01 · Parallel Steps — AFTER v2 (parallel: sugar)"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      # One block; everything inside runs concurrently, then execution continues.
+      - name: Build everything in parallel
+        parallel:
+          - name: Lint
+            run: node tasks.js lint 8
+          - name: Test
+            run: node tasks.js test 10
+          - name: Build
+            run: node tasks.js build 12
+
+      # Runs only after the entire parallel group above has finished.
+      - name: Package (runs after the parallel group)
+        run: node tasks.js package 6
