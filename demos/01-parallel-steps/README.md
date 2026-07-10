@@ -14,7 +14,7 @@ job** — no extra jobs, no extra runners, no re-checkout. New step keywords:
 |---|------|-----------|
 | Before | [`01-parallel-before.yml`](../../.github/workflows/01-parallel-before.yml) | lint → test → build → package, strictly sequential. Job time ≈ **sum** (~36s). |
 | After | [`01-parallel-after.yml`](../../.github/workflows/01-parallel-after.yml) | lint + test + build run together via **explicit** `background`/`wait-all`, then package. Job time ≈ **slowest** (~18s). |
-| After v2 | [`01-parallel-after-sugar.yml`](../../.github/workflows/01-parallel-after-sugar.yml) | Same result using the **`parallel:`** keyword — sugar that turns a group of steps into background steps with a `wait` after. Job time ≈ **slowest** (~18s). |
+| After v2 | [`01-parallel-after-sugar.yml`](../../.github/workflows/01-parallel-after-sugar.yml) | Showcases the **`parallel:`** group sugar — "run this group concurrently, then continue." Runs the desugared `background` + implicit `wait` body so it executes green today. Job time ≈ **slowest** (~18s). |
 
 ## Run it
 
@@ -28,9 +28,9 @@ Compare the total duration on the two runs in the **Actions** tab.
 
 ## `parallel:` sugar — the `AFTER v2` file
 
-Instead of three `background` steps + a `wait-all`, the
-[`01-parallel-after-sugar.yml`](../../.github/workflows/01-parallel-after-sugar.yml)
-demo uses one concise block:
+The concise `parallel:` keyword lets you wrap a **group** of steps; Actions
+turns each into a background step and inserts an implicit `wait` after the
+group — the "run this group concurrently, then continue" pattern in one block:
 
 ```yaml
 - name: Build everything in parallel
@@ -44,6 +44,13 @@ demo uses one concise block:
 - name: Package
   run: node tasks.js package 6
 ```
+
+> **Heads-up:** the one-line `parallel:` keyword is still rolling out and
+> isn't accepted by every hosted-runner parser yet (a dispatch can return
+> HTTP 422). So [`01-parallel-after-sugar.yml`](../../.github/workflows/01-parallel-after-sugar.yml)
+> runs exactly what `parallel:` **desugars to** — `background` steps plus an
+> implicit `wait` — which is live today and executes green. Swap in the block
+> above once `parallel:` is enabled on your runner.
 
 ## Talking point
 

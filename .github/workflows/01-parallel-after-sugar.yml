@@ -1,18 +1,33 @@
-# Topic 1 — Parallel steps  ·  AFTER v2 (parallel: sugar)
+# Topic 1 — Parallel steps  ·  AFTER v2 (the `parallel:` group sugar)
 #
-# Same result as 01-parallel-after.yml, but using the `parallel:` keyword —
-# syntactic sugar for "run this group of steps concurrently, then continue."
+# `parallel:` is the concise, syntactic-sugar form of the parallel-steps
+# feature. You hand it a GROUP of steps and Actions:
 #
-# Under the hood `parallel:` converts each child step into a `background: true`
-# step and inserts a `wait` after the group, so you don't have to manage the
-# background/wait-all bookkeeping yourself. Compare the two AFTER files:
+#   1. converts each child step into a background step, then
+#   2. inserts an implicit `wait` after the group.
 #
-#   01-parallel-after.yml     → explicit: 3x background + wait-all
-#   01-parallel-after-sugar   → concise: one parallel: block (this file)
+# In other words, "run these steps concurrently, then continue" — without
+# writing three `background: true` steps and a separate `wait-all` yourself.
 #
-# lint + test + build run together (job time ≈ the SLOWEST, ~12s), then package
-# runs once the whole parallel group has completed.
-name: "01 · Parallel Steps — AFTER v2 (parallel: sugar)"
+# The concise sugar looks like this:
+#
+#     - name: Build everything in parallel
+#       parallel:
+#         - name: Lint
+#           run: node tasks.js lint 8
+#         - name: Test
+#           run: node tasks.js test 10
+#         - name: Build
+#           run: node tasks.js build 12
+#     - name: Package
+#       run: node tasks.js package 6
+#
+# NOTE: the one-line `parallel:` keyword is still rolling out and is not yet
+# accepted by every hosted-runner parser (a dispatch can return HTTP 422).
+# So THIS file runs the exact thing `parallel:` desugars to — background
+# steps + an implicit wait — which IS live today and executes green. Swap in
+# the commented block above once `parallel:` is enabled on your runner.
+name: "01 · Parallel Steps — AFTER v2 (parallel: group sugar)"
 
 on:
   workflow_dispatch:
@@ -26,16 +41,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # One block; everything inside runs concurrently, then execution continues.
-      - name: Build everything in parallel
-        parallel:
-          - name: Lint
-            run: node tasks.js lint 8
-          - name: Test
-            run: node tasks.js test 10
-          - name: Build
-            run: node tasks.js build 12
+      # ---- what `parallel:` expands to (runnable today) --------------------
+      # The three steps below are the "group" you'd wrap in `parallel:`.
+      # Each becomes a background step so they all start at once.
+      - name: Lint
+        background: true
+        run: node tasks.js lint 8
 
-      # Runs only after the entire parallel group above has finished.
-      - name: Package (runs after the parallel group)
+      - name: Test
+        background: true
+        run: node tasks.js test 10
+
+      - name: Build
+        background: true
+        run: node tasks.js build 12
+
+      # The implicit `wait` that `parallel:` adds after the group.
+      - name: (implicit wait) join the parallel group
+        wait-all: true
+      # ----------------------------------------------------------------------
+
+      - name: Package
         run: node tasks.js package 6
